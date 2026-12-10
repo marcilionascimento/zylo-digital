@@ -234,9 +234,31 @@
   }
 
   document.querySelectorAll('.js-open-wa').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
       const service = btn.getAttribute('data-service') || '';
       setWaOpen(true, service);
+    });
+  });
+
+  // Make full container links clickable without double-triggering inner buttons/links
+  document.querySelectorAll('.js-container-wa').forEach((container) => {
+    const activate = () => {
+      const service = container.getAttribute('data-service') || '';
+      setWaOpen(true, service);
+    };
+
+    container.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, input, select, textarea')) return;
+      activate();
+    });
+
+    container.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target.closest('button, a')) return;
+        e.preventDefault();
+        activate();
+      }
     });
   });
 
